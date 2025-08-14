@@ -4,7 +4,7 @@ import AuditLogger from '../utils/auditLogger.js';
 
 // Preset admin credentials (from environment variables for security)
 const ADMIN_CREDENTIALS = {
-  adminId: process.env.ADMIN_EMAIL || 'mayanksaraswal@gmail.com',
+  adminId: process.env.ADMIN_EMAIL || 'admin@saraswatischool',
   password: process.env.ADMIN_PASSWORD || 'HelloAdmin', // This will be hashed
   name: 'Administrator',
   role: 'admin'

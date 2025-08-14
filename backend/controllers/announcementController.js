@@ -6,6 +6,32 @@ export const createAnnouncement = async (req, res) => {
     const { title, description, year, medium, visibility } = req.body;
     const admin = req.admin; // Admin is authenticated
 
+    // Debug logging
+    console.log('🔍 Create announcement request received');
+    console.log('🔍 Request headers:', req.headers.authorization ? 'Token present' : 'No token');
+    console.log('🔍 Admin object:', admin);
+
+    // Check if admin is authenticated
+    if (!admin) {
+      console.log('❌ Admin authentication failed - req.admin is undefined');
+      return res.status(401).json({
+        success: false,
+        message: 'प्रमाणीकरण आवश्यक है / Authentication required',
+        code: 'ADMIN_NOT_AUTHENTICATED'
+      });
+    }
+
+    // Ensure admin has required properties with fallbacks
+    if (!admin.adminId && !admin._id) {
+      console.log('❌ Admin object missing ID properties:', admin);
+      admin.adminId = 'admin@saraswatischool';
+    }
+    
+    if (!admin.name) {
+      console.log('❌ Admin object missing name property:', admin);
+      admin.name = 'Administrator';
+    }
+
     // Validation
     if (!title || !description || !year || !medium || !visibility) {
       return res.status(400).json({
@@ -56,14 +82,20 @@ export const createAnnouncement = async (req, res) => {
     }
 
     // Create announcement
+    const createdBy = admin.adminId || admin._id || 'admin@saraswatischool';
+    const createdByName = admin.name || 'Administrator';
+    
+    console.log('🔍 Creating announcement with createdBy:', createdBy);
+    console.log('🔍 Creating announcement with createdByName:', createdByName);
+
     const announcement = new Announcement({
       title: title.trim(),
       description: description.trim(),
       year: parseInt(year),
       medium,
       visibility,
-      createdBy: admin._id,
-      createdByName: admin.name
+      createdBy,
+      createdByName
     });
 
     await announcement.save();
@@ -78,10 +110,18 @@ export const createAnnouncement = async (req, res) => {
 
   } catch (error) {
     console.error('Create announcement error:', error);
+    console.error('Error stack:', error.stack);
+    console.error('Error name:', error.name);
+    console.error('Error message:', error.message);
+    
     res.status(500).json({
       success: false,
       message: 'घोषणा बनाने में त्रुटि / Error creating announcement',
-      error: process.env.NODE_ENV === 'development' ? error.message : undefined
+      error: process.env.NODE_ENV === 'development' ? {
+        message: error.message,
+        name: error.name,
+        stack: error.stack
+      } : undefined
     });
   }
 };

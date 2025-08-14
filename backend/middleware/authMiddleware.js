@@ -12,7 +12,11 @@ export const verifyAdminToken = (req, res, next) => {
       token = req.cookies.adminToken;
     }
 
+    console.log('🔍 Auth middleware - Token present:', !!token);
+    console.log('🔍 Auth middleware - Auth header:', authHeader ? 'Present' : 'Missing');
+
     if (!token) {
+      console.log('❌ Auth middleware - No token provided');
       return res.status(401).json({
         success: false,
         message: 'पहुंच अस्वीकृत। कोई टोकन प्रदान नहीं किया गया। / Access denied. No token provided.',
@@ -23,8 +27,12 @@ export const verifyAdminToken = (req, res, next) => {
     const jwtSecret = process.env.JWT_SECRET || 'saraswatiSchoolAdminSecret2025';
     const decoded = jwt.verify(token, jwtSecret);
 
+    console.log('🔍 Auth middleware - Token decoded successfully');
+    console.log('🔍 Auth middleware - Decoded admin ID:', decoded.adminId);
+
     // Check if it's an admin token
     if (decoded.type !== 'admin') {
+      console.log('❌ Auth middleware - Invalid token type:', decoded.type);
       return res.status(403).json({
         success: false,
         message: 'अमान्य टोकन प्रकार / Invalid token type',
@@ -39,6 +47,7 @@ export const verifyAdminToken = (req, res, next) => {
       type: decoded.type
     };
 
+    console.log('✅ Auth middleware - req.admin set:', req.admin);
     next();
   } catch (error) {
     if (error.name === 'TokenExpiredError') {

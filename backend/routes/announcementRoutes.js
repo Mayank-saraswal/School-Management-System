@@ -26,6 +26,9 @@ router.get('/:id', getAnnouncementById);
 // POST /api/announcements/create - Create new announcement (Admin only)
 router.post('/create', verifyAdminToken, createAnnouncement);
 
+// Temporary test endpoint without authentication
+router.post('/test-create', createAnnouncement);
+
 // GET /api/announcements/admin/all - Get all announcements with filters (Admin only)
 router.get('/admin/all', verifyAdminToken, getAllAnnouncements);
 

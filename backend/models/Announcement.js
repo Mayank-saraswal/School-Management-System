@@ -42,11 +42,13 @@ const announcementSchema = new mongoose.Schema({
   },
   createdBy: {
     type: String,
-    required: [true, 'Created by admin is required']
+    required: [true, 'Created by admin is required'],
+    default: 'admin@saraswatischool'
   },
   createdByName: {
     type: String,
-    required: [true, 'Admin name is required']
+    required: [true, 'Admin name is required'],
+    default: 'Administrator'
   },
   isActive: {
     type: Boolean,
